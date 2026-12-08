@@ -12,7 +12,7 @@ from app.domain import red_flags
 from app.main import app
 from app.samples import SAMPLES
 from app.schemas import Extraction, Fact, Source, Urgency
-from app.services.gemini import GeminiError, build_user_block
+from app.services.gemini import GeminiError, build_user_block, serving_schema
 from app.services.media import MediaError, prepare_audio, prepare_image
 
 
@@ -216,3 +216,10 @@ def test_rate_limit(client):
     codes = [client.post("/api/triage", data={"text": "hi"}).status_code for _ in range(11)]
     assert codes[-1] == 429
     assert codes[:10] == [200] * 10
+
+
+def test_serving_schema_has_no_length_caps():
+    schema = str(serving_schema(Extraction.model_json_schema()))
+    assert "maxLength" not in schema
+    assert "maxItems" not in schema
+    assert "suggested_urgency" in schema

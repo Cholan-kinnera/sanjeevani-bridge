@@ -3,6 +3,7 @@
 import asyncio
 import json
 import logging
+from typing import Any
 
 from google import genai
 from google.genai import types
@@ -56,7 +57,7 @@ class GeminiExtractor:
         self._config = types.GenerateContentConfig(
             system_instruction=SYSTEM_PROMPT,
             response_mime_type="application/json",
-            response_json_schema=Extraction.model_json_schema(),
+            response_json_schema=serving_schema(Extraction.model_json_schema()),
             temperature=0.1,
         )
 
@@ -81,6 +82,19 @@ class GeminiExtractor:
         except Exception as exc:  # network, quota, timeout: all mean "fall back to rules"
             log.warning("gemini call failed: %s", type(exc).__name__)
             raise GeminiError("model unavailable") from exc
+
+
+_SERVING_DROP = {"maxLength", "minLength", "maxItems"}
+
+
+def serving_schema(node: Any) -> Any:
+    """Drop length caps: Gemini rejects them as 'too many states'. Pydantic still enforces
+    them when validating the reply, so oversized output falls back to the rules."""
+    if isinstance(node, dict):
+        return {k: serving_schema(v) for k, v in node.items() if k not in _SERVING_DROP}
+    if isinstance(node, list):
+        return [serving_schema(v) for v in node]
+    return node
 
 
 def build_user_block(text: str) -> str:

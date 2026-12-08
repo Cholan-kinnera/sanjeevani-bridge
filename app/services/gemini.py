@@ -72,8 +72,8 @@ class GeminiExtractor:
                 self._client.aio.models.generate_content(
                     model=self._model, contents=parts, config=self._config
                 ),
-                # ponytail: SDK retries inside this; the outer cap bounds the whole call
-                timeout=self._timeout_s * 2,
+                # whole call, retries included, is capped: fast 503s get a retry, slow calls do not
+                timeout=self._timeout_s,
             )
             return Extraction.model_validate(json.loads(response.text or ""))
         except (ValidationError, json.JSONDecodeError) as exc:

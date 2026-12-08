@@ -1,0 +1,54 @@
+[project]
+name = "sanjeevani-bridge"
+version = "0.1.0"
+description = "Gemini-powered emergency health bridge: messy input to a verified action card."
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.165.2",
+    "google-genai>=3.8.0",
+    "pillow>=13.0.0",
+    "pydantic-settings>=2.16.4",
+    "python-multipart>=0.0.34",
+    "uvicorn[standard]>=0.56.0",
+]
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "S", "RUF", "ASYNC", "PT"]
+ignore = ["RUF001"]  # deliberate Unicode lookalikes in prompt sanitising
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+
+[tool.pytest.ini_options]
+addopts = "--cov=app --cov-report=term-missing"
+
+[tool.coverage.run]
+branch = true
+
+[tool.pyright]
+venvPath = "."
+venv = ".venv"

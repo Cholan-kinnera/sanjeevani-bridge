@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Turn a panicked description, voice note or prescription photo into a clear emergency action plan and doctor handover.">
+  <title>Sanjeevani Bridge</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to form</a>
+  <header class="top">
+    <h1>Sanjeevani Bridge</h1>
+    <p>Describe the emergency any way you can. Get clear next steps and a handover for the doctor.</p>
+    <p class="note"><strong>Life in danger? Call <a href="tel:112">112</a> first.</strong> This tool gives first-aid guidance, not a diagnosis.</p>
+  </header>
+
+  <main id="main">
+    <form id="triage-form" aria-labelledby="form-h" novalidate>
+      <h2 id="form-h">What is happening?</h2>
+
+      <div class="samples" role="group" aria-labelledby="samples-h">
+        <p id="samples-h">Try a sample (made-up cases):</p>
+        <div id="sample-buttons"></div>
+      </div>
+
+      <label for="text">Type it in English or Hinglish: symptoms, age, medicines, allergies, when it started</label>
+      <textarea id="text" name="text" rows="5" maxlength="4000" aria-describedby="text-hint"></textarea>
+      <p id="text-hint" class="hint">Messy is fine. Spelling does not matter.</p>
+
+      <div class="inputs">
+        <div>
+          <button type="button" id="record" class="secondary" aria-pressed="false">Record voice note</button>
+          <p id="record-status" class="hint" aria-live="polite">Up to 60 seconds.</p>
+        </div>
+        <div>
+          <label for="photo" class="file-label">Add a photo <span class="hint">(prescription, report, medicine strip, injury)</span></label>
+          <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp">
+        </div>
+      </div>
+
+      <button type="submit" id="submit" class="primary">Get action plan</button>
+      <p id="form-status" class="status" role="status"></p>
+    </form>
+
+    <section id="result" aria-live="polite" aria-labelledby="result-h" hidden></section>
+  </main>
+
+  <footer class="foot">
+    <p>Nothing you enter is stored. Rules follow the Indian First Aid Manual (2016) and WHO-ICRC Basic Emergency Care.</p>
+  </footer>
+</body>
+</html>
